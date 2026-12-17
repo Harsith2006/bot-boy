@@ -2,8 +2,9 @@ from flask import Flask, render_template, request, jsonify
 from groq import Groq
 import os
 
-# Load API key securely from Render environment
+# Load API key and model securely from Render environment
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+MODEL_NAME = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
 app = Flask(__name__)
 
@@ -23,7 +24,7 @@ def chat():
 
     try:
         response = client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+            model=MODEL_NAME,
             messages=[
                 {"role": "system", "content": "You are BOT-BOY, a friendly AI assistant."},
                 {"role": "user", "content": user_message}
@@ -41,4 +42,5 @@ def chat():
 
 if __name__ == "__main__":
     print("🤖 BOT-BOY running...")
-    app.run(host="0.0.0.0", port=10000)
+    port = int(os.getenv("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
